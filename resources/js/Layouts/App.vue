@@ -24,7 +24,7 @@
         <!-- end content -->
 
         <footer class="c-footer">
-          <div><strong>Sistem Kasir Hj Ela Furniture</strong> &copy; 2025 - Hj Ela Furniture</div>
+          <div><strong>Sistem Kasir Hj Ela Furniture</strong> &copy; 2026 - Hj Ela Furniture</div>
         </footer>
       </div>
     </div>
