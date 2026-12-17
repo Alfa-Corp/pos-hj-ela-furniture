@@ -6,6 +6,7 @@ use App\Http\Controllers\Controller;
 use App\Models\Product;
 use App\Models\PurchaseCart;
 use App\Models\PurchaseTransaction;
+use App\Models\PurchaseTransactionDetail;
 use App\Models\Supplier;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
@@ -23,7 +24,10 @@ class PurchaseTransactionController extends Controller
     public function index()
     {
         //get cart
-        $carts = PurchaseCart::with('product')->where('admin_id', auth()->user()->id)->latest()->get();
+        $carts = PurchaseCart::with("product")
+            ->where("admin_id", auth()->user()->id)
+            ->latest()
+            ->get();
 
         // get all product
         $products = Product::latest()->get();
@@ -31,11 +35,11 @@ class PurchaseTransactionController extends Controller
         //get all customers
         $suppliers = Supplier::latest()->get();
 
-        return Inertia::render('Apps/PurchaseTransactions/Index', [
-            'products'      => $products,
-            'carts'         => $carts,
-            'carts_total'   => $carts->sum('price'),
-            'suppliers'     => $suppliers
+        return Inertia::render("Apps/PurchaseTransactions/Index", [
+            "products" => $products,
+            "carts" => $carts,
+            "carts_total" => $carts->sum("price"),
+            "suppliers" => $suppliers,
         ]);
     }
 
@@ -48,18 +52,18 @@ class PurchaseTransactionController extends Controller
     public function searchProduct(Request $request)
     {
         //find product by barcode
-        $product = Product::where('id', $request->barcode)->first();
+        $product = Product::where("id", $request->barcode)->first();
 
-        if($product) {
+        if ($product) {
             return response()->json([
-                'success' => true,
-                'data'    => $product
+                "success" => true,
+                "data" => $product,
             ]);
         }
 
         return response()->json([
-            'success' => false,
-            'data'    => null
+            "success" => false,
+            "data" => null,
         ]);
     }
 
@@ -72,35 +76,33 @@ class PurchaseTransactionController extends Controller
     public function addToCart(Request $request)
     {
         //check cart
-        $cart = PurchaseCart::with('product')
-                ->where('product_id', $request->product_id)
-                ->where('admin_id', auth()->user()->id)
-                ->first();
+        $cart = PurchaseCart::with("product")
+            ->where("product_id", $request->product_id)
+            ->where("admin_id", auth()->user()->id)
+            ->first();
 
-        if($cart) {
-
+        if ($cart) {
             //increment qty
-            $cart->increment('qty', $request->qty);
+            $cart->increment("qty", $request->qty);
 
             //sum price * quantity
-            $cart->price  = $cart->product->buy_price * $cart->qty;
+            $cart->price = $cart->product->buy_price * $cart->qty;
 
             $cart->save();
-
         } else {
-
             //insert cart
             PurchaseCart::create([
-                'admin_id'      => auth()->user()->id,
-                'product_id'    => $request->product_id,
-                'price_per_qty' => $request->buy_price,
-                'qty'           => $request->qty,
-                'price'         => $request->buy_price * $request->qty,
+                "admin_id" => auth()->user()->id,
+                "product_id" => $request->product_id,
+                "price_per_qty" => $request->buy_price,
+                "qty" => $request->qty,
+                "price" => $request->buy_price * $request->qty,
             ]);
-
         }
 
-        return redirect()->route('apps.purchase_transactions.index')->with('success', 'Product Added Successfully!.');
+        return redirect()
+            ->route("apps.purchase_transactions.index")
+            ->with("success", "Product Added Successfully!.");
     }
 
     /**
@@ -112,14 +114,12 @@ class PurchaseTransactionController extends Controller
     public function destroyCart(Request $request)
     {
         //find cart by ID
-        $cart = PurchaseCart::with('product')
-            ->whereId($request->cart_id)
-            ->first();
+        $cart = PurchaseCart::with("product")->whereId($request->cart_id)->first();
 
         //delete cart
         $cart->delete();
 
-        return redirect()->back()->with('success', 'Product Removed Successfully!.');
+        return redirect()->back()->with("success", "Product Removed Successfully!.");
     }
 
     /**
@@ -134,65 +134,271 @@ class PurchaseTransactionController extends Controller
         try {
             //code...
             /**
-            * algorithm generate no invoice
-            */
+             * algorithm generate no invoice
+             */
             $length = 10;
-            $random = '';
+            $random = "";
             for ($i = 0; $i < $length; $i++) {
-                $random .= rand(0, 1) ? rand(0, 9) : chr(rand(ord('a'), ord('z')));
+                $random .= rand(0, 1) ? rand(0, 9) : chr(rand(ord("a"), ord("z")));
             }
 
             //generate no invoice
-            $invoice = 'PO-TRX-'.Str::upper($random);
+            $invoice = "PO-TRX-" . Str::upper($random);
 
             //insert transaction
             $transaction = PurchaseTransaction::create([
-                'admin_id'      => auth()->user()->id,
-                'supplier_id'   => $request->supplier_id,
-                'invoice'       => $invoice,
-                'cash'          => $request->cash,
-                'change'        => $request->change,
-                'grand_total'   => $request->grand_total,
+                "admin_id" => auth()->user()->id,
+                "supplier_id" => $request->supplier_id,
+                "invoice" => $invoice,
+                "cash" => $request->cash,
+                "change" => $request->change,
+                "grand_total" => $request->grand_total,
             ]);
 
             //get carts
-            $carts = PurchaseCart::where('admin_id', auth()->user()->id)->get();
+            $carts = PurchaseCart::where("admin_id", auth()->user()->id)->get();
 
             //insert transaction detail
-            foreach($carts as $cart) {
-
+            foreach ($carts as $cart) {
                 //insert transaction detail
                 $transaction->purchase_transaction_details()->create([
-                    'purchase_transaction_id'    => $transaction->id,
-                    'product_id'                => $cart->product_id,
-                    'price_per_qty'             => $cart->price_per_qty,
-                    'qty'                       => $cart->qty,
-                    'price'                     => $cart->price,
+                    "purchase_transaction_id" => $transaction->id,
+                    "product_id" => $cart->product_id,
+                    "price_per_qty" => $cart->price_per_qty,
+                    "qty" => $cart->qty,
+                    "price" => $cart->price,
                 ]);
 
                 //update stock product
                 $product = Product::find($cart->product_id);
                 $product->stock = $cart->qty + $product->stock;
                 $product->save();
-
             }
 
             //delete carts
-            PurchaseCart::where('admin_id', auth()->user()->id)->delete();
+            PurchaseCart::where("admin_id", auth()->user()->id)->delete();
 
             DB::commit();
 
             return response()->json([
-                'success' => true,
-                'data'    => $transaction
+                "success" => true,
+                "data" => $transaction,
             ]);
         } catch (\Exception $e) {
             DB::rollBack();
+            return response()->json(
+                [
+                    "success" => false,
+                    "message" => "Transaction failed",
+                    "error" => $e->getMessage(),
+                ],
+                500,
+            );
+        }
+    }
+
+    /**
+     * returIndex
+     *
+     * @return void
+     */
+    public function returIndex(Request $request)
+    {
+        $transaction = null;
+
+        if ($request->filled("invoice")) {
+            $transaction = PurchaseTransaction::with([
+                "purchase_transaction_details.product",
+                "supplier",
+                "admin",
+            ])
+                ->where("invoice", $request->invoice)
+                ->where("is_retur", false)
+                ->first();
+
+            if ($transaction) {
+                // Hitung qty yang sudah pernah diretur per produk
+                foreach ($transaction->purchase_transaction_details as $detail) {
+                    $alreadyReturned = PurchaseTransactionDetail::whereHas(
+                        "purchase_transaction",
+                        function ($q) use ($request) {
+                            $q->where("original_invoice", $request->invoice)->where(
+                                "is_retur",
+                                true,
+                            );
+                        },
+                    )
+                        ->where("product_id", $detail->product_id)
+                        ->sum("qty");
+
+                    // alreadyReturned <= 0, remaining = original + negatif
+                    $detail->setAttribute("qty_remaining", $detail->qty + $alreadyReturned);
+                }
+            }
+        }
+
+        return Inertia::render("Apps/PurchaseTransactions/Retur", [
+            "transaction" => $transaction,
+            "errors" => [],
+        ]);
+    }
+
+    /**
+     * returFindInvoice
+     *
+     * @param  mixed $request
+     * @return void
+     */
+    public function returFindInvoice(Request $request)
+    {
+        $request->validate(["invoice" => "required|string"]);
+
+        $transaction = PurchaseTransaction::with([
+            "purchase_transaction_details.product",
+            "supplier",
+            "admin",
+        ])
+            ->where("invoice", $request->invoice)
+            ->where("is_retur", false)
+            ->first();
+
+        if (!$transaction) {
+            return response()->json(
+                [
+                    "success" => false,
+                    "message" => "Invoice tidak ditemukan atau merupakan transaksi retur.",
+                ],
+                404,
+            );
+        }
+
+        return response()->json([
+            "success" => true,
+            "data" => $transaction,
+        ]);
+    }
+
+    /**
+     * returStore
+     *
+     * @param  mixed $request
+     * @return void
+     */
+    public function returStore(Request $request)
+    {
+        $request->validate([
+            "original_invoice" => "required|string",
+            "items" => "required|array|min:1",
+            "items.*.product_id" => "required|integer|exists:products,id",
+            "items.*.qty" => "required|integer|min:1",
+            "items.*.price_per_qty" => "required|numeric|min:0",
+            "items.*.price" => "required|numeric|min:0",
+            "grand_total" => "required|numeric|min:0",
+        ]);
+
+        // Cari transaksi original untuk validasi qty
+        $originalTransaction = PurchaseTransaction::with("purchase_transaction_details")
+            ->where("invoice", $request->original_invoice)
+            ->where("is_retur", false)
+            ->firstOrFail();
+
+        // Validasi qty retur tidak melebihi sisa yang bisa diretur
+        foreach ($request->items as $item) {
+            $originalDetail = $originalTransaction->purchase_transaction_details
+                ->where("product_id", $item["product_id"])
+                ->first();
+
+            if (!$originalDetail) {
+                return response()->json(
+                    [
+                        "success" => false,
+                        "message" => "Produk tidak ditemukan dalam transaksi original.",
+                    ],
+                    422,
+                );
+            }
+
+            // Hitung total qty yang sudah diretur sebelumnya (bernilai negatif)
+            $alreadyReturned = PurchaseTransactionDetail::whereHas(
+                "purchase_transaction",
+                function ($q) use ($request) {
+                    $q->where("original_invoice", $request->original_invoice)->where(
+                        "is_retur",
+                        true,
+                    );
+                },
+            )
+                ->where("product_id", $item["product_id"])
+                ->sum("qty");
+
+            $remainingQty = $originalDetail->qty + $alreadyReturned; // e.g. 5 + (-3) = 2
+
+            if ($item["qty"] > $remainingQty) {
+                return response()->json(
+                    [
+                        "success" => false,
+                        "message" => "Qty retur melebihi sisa yang bisa diretur untuk produk: {$originalDetail->product->title}. Sisa: {$remainingQty}",
+                    ],
+                    422,
+                );
+            }
+        }
+
+        DB::beginTransaction();
+        try {
+            // Generate invoice retur
+            $length = 8;
+            $random = "";
+            for ($i = 0; $i < $length; $i++) {
+                $random .= rand(0, 1) ? rand(0, 9) : chr(rand(ord("a"), ord("z")));
+            }
+            $invoice = "RTR-PO-" . Str::upper($random);
+
+            // Buat transaksi retur
+            $transaction = PurchaseTransaction::create([
+                "admin_id" => auth()->user()->id,
+                "supplier_id" => $originalTransaction->supplier_id,
+                "invoice" => $invoice,
+                "cash" => -$request->grand_total,
+                "change" => 0,
+                "grand_total" => -$request->grand_total,
+                "is_retur" => true,
+                "original_invoice" => $request->original_invoice,
+            ]);
+
+            // Loop items retur
+            foreach ($request->items as $item) {
+                // Buat detail transaksi retur — qty & price negatif
+                $transaction->purchase_transaction_details()->create([
+                    "purchase_transaction_id" => $transaction->id,
+                    "product_id" => $item["product_id"],
+                    "price_per_qty" => $item["price_per_qty"],
+                    "qty" => -$item["qty"],
+                    "price" => -$item["price"],
+                ]);
+
+                // Kurangi stock (barang dikembalikan ke supplier)
+                $product = Product::find($item["product_id"]);
+                $product->stock -= $item["qty"];
+                $product->save();
+            }
+
+            DB::commit();
+
             return response()->json([
-                'success' => false,
-                'message' => 'Transaction failed',
-                'error'   => $e->getMessage()
-            ], 500);
+                "success" => true,
+                "data" => $transaction,
+            ]);
+        } catch (\Exception $e) {
+            DB::rollBack();
+            return response()->json(
+                [
+                    "success" => false,
+                    "message" => "Retur transaction failed",
+                    "error" => $e->getMessage(),
+                ],
+                500,
+            );
         }
     }
 
@@ -205,9 +411,15 @@ class PurchaseTransactionController extends Controller
     public function print(Request $request)
     {
         //get transaction
-        $transaction = PurchaseTransaction::with(['purchase_transaction_details.product', 'admin', 'supplier'])->where('invoice', $request->invoice)->firstOrFail();
+        $transaction = PurchaseTransaction::with([
+            "purchase_transaction_details.product",
+            "admin",
+            "supplier",
+        ])
+            ->where("invoice", $request->invoice)
+            ->firstOrFail();
 
         //return view
-        return view('print.nota_purchase', compact('transaction'));
+        return view("print.nota_purchase", compact("transaction"));
     }
 }

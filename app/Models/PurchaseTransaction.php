@@ -17,12 +17,14 @@ class PurchaseTransaction extends Model
      * @var array
      */
     protected $fillable = [
-        'admin_id',
-        'supplier_id',
-        'invoice',
-        'cash',
-        'change',
-        'grand_total'
+        "admin_id",
+        "supplier_id",
+        "invoice",
+        "cash",
+        "change",
+        "grand_total",
+        "is_retur",
+        "original_invoice",
     ];
 
     /**
@@ -42,7 +44,7 @@ class PurchaseTransaction extends Model
      */
     public function supplier()
     {
-        return $this->belongsTo(Supplier::class, 'supplier_id');
+        return $this->belongsTo(Supplier::class, "supplier_id");
     }
 
     /**
@@ -52,7 +54,7 @@ class PurchaseTransaction extends Model
      */
     public function admin()
     {
-        return $this->belongsTo(User::class, 'admin_id');
+        return $this->belongsTo(User::class, "admin_id");
     }
 
     /**
@@ -62,9 +64,6 @@ class PurchaseTransaction extends Model
      */
     protected function createdAt(): Attribute
     {
-        return Attribute::make(
-            get: fn ($value) => Carbon::parse($value)->format('d-M-Y H:i:s'),
-        );
+        return Attribute::make(get: fn($value) => Carbon::parse($value)->format("d-M-Y H:i:s"));
     }
-
 }

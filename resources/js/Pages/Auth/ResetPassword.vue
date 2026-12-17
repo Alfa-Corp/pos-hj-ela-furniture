@@ -1,139 +1,159 @@
 <template>
     <Head>
-        <title>Update Password - Pujasari Jaya Mandiri</title>
+        <title>Update Password - Hj Ela Furniture</title>
     </Head>
-    <div class="col-md-4">
-        <div class="fade-in">
-            <div class="text-center mb-4">
-                <a href="" class="text-dark text-decoration-none">
-                    <img src="/images/cash-machine.png" width="70">
-                    <h3 class="mt-2 font-weight-bold">Sistem Kasir</h3>
-                    <h3 class="mt-2 font-weight-bold">Pujasari Jaya Mandiri</h3>
-                </a>
-            </div>
-            <div class="card-group">
-                <div class="card border-top-purple border-0 shadow-sm rounded-3">
-                    <div class="card-body">
-                        <div class="text-start">
-                            <h5>UPDATE PASSWORD</h5>
-                        </div>
-                        <hr>
-                        <div v-if="session.status" class="alert alert-success mt-2">
-                            {{ session.status }}
-                        </div>
-                        <form @submit.prevent="submit">
-                            <div class="input-group mb-3">
-                                <div class="input-group-prepend">
-                                    <span class="input-group-text">
-                                        <i class="fa fa-envelope"></i>
-                                    </span>
-                                </div>
-                                <input class="form-control" v-model="form.email" :class="{ 'is-invalid': errors.email }" type="email" placeholder="Email">
-                            </div>
-                            <div v-if="errors.email" class="alert alert-danger">
-                                {{ errors.email }}
-                            </div>
-                            <div class="input-group mb-3">
-                                <div class="input-group-prepend">
-                                    <span class="input-group-text">
-                                        <i class="fa fa-lock"></i>
-                                    </span>
-                                </div>
-                                <input class="form-control" v-model="form.password" :class="{ 'is-invalid': errors.password }" type="password" placeholder="Password">
-                            </div>
-                            <div v-if="errors.password" class="alert alert-danger">
-                                {{ errors.password }}
-                            </div>
-                            <div class="input-group mb-3">
-                                <div class="input-group-prepend">
-                                    <span class="input-group-text">
-                                        <i class="fa fa-lock"></i>
-                                    </span>
-                                </div>
-                                <input class="form-control" v-model="form.password_confirmation" :class="{ 'is-invalid': errors.password_confirmation }" type="password" placeholder="Password Confirmation">
-                            </div>
-                            <div class="row">
-                                <div class="col-12">
-                                    <button class="btn btn-primary shadow-sm rounded-sm px-4 w-100" type="submit">UPDATE PASSWORD</button>
-                                </div>
-                            </div>
-                        </form>
-                    </div>
+
+    <div class="auth-form-wrapper">
+        <div class="auth-form-title">
+            <h5>Buat Password Baru</h5>
+            <p>Masukkan password baru Anda di bawah ini</p>
+        </div>
+
+        <div v-if="session.status" class="alert alert-success mb-3" role="alert">
+            {{ session.status }}
+        </div>
+
+        <form @submit.prevent="submit" novalidate>
+            <!-- Email -->
+            <div class="mb-3">
+                <label class="form-label">Email</label>
+                <div class="input-with-icon">
+                    <span class="input-icon">
+                        <i class="fa fa-envelope"></i>
+                    </span>
+                    <input
+                        class="form-control"
+                        :class="{ 'is-invalid': errors.email }"
+                        type="email"
+                        v-model="form.email"
+                        placeholder="nama@email.com"
+                        autocomplete="email"
+                    />
+                </div>
+                <div v-if="errors.email" class="invalid-feedback d-block mt-1">
+                    {{ errors.email }}
                 </div>
             </div>
-        </div>
+
+            <!-- Password -->
+            <div class="mb-3">
+                <label class="form-label">Password Baru</label>
+                <div class="input-with-icon">
+                    <span class="input-icon">
+                        <i class="fa fa-lock"></i>
+                    </span>
+                    <input
+                        class="form-control"
+                        :class="{ 'is-invalid': errors.password }"
+                        :type="showPassword ? 'text' : 'password'"
+                        v-model="form.password"
+                        placeholder="••••••••"
+                        autocomplete="new-password"
+                    />
+                    <button
+                        type="button"
+                        class="input-icon-right"
+                        @click="showPassword = !showPassword"
+                        tabindex="-1"
+                    >
+                        <i :class="showPassword ? 'fa fa-eye-slash' : 'fa fa-eye'"></i>
+                    </button>
+                </div>
+                <div v-if="errors.password" class="invalid-feedback d-block mt-1">
+                    {{ errors.password }}
+                </div>
+            </div>
+
+            <!-- Confirm Password -->
+            <div class="mb-4">
+                <label class="form-label">Konfirmasi Password</label>
+                <div class="input-with-icon">
+                    <span class="input-icon">
+                        <i class="fa fa-lock"></i>
+                    </span>
+                    <input
+                        class="form-control"
+                        :class="{ 'is-invalid': errors.password_confirmation }"
+                        :type="showPasswordConfirm ? 'text' : 'password'"
+                        v-model="form.password_confirmation"
+                        placeholder="••••••••"
+                        autocomplete="new-password"
+                    />
+                    <button
+                        type="button"
+                        class="input-icon-right"
+                        @click="showPasswordConfirm = !showPasswordConfirm"
+                        tabindex="-1"
+                    >
+                        <i :class="showPasswordConfirm ? 'fa fa-eye-slash' : 'fa fa-eye'"></i>
+                    </button>
+                </div>
+            </div>
+
+            <button class="btn btn-primary w-100 py-2" type="submit" :disabled="loading">
+                <span v-if="loading">
+                    <span class="spinner-border spinner-border-sm me-2" role="status"></span>
+                    Memproses...
+                </span>
+                <span v-else>
+                    <i class="fa fa-check me-2"></i>
+                    Update Password
+                </span>
+            </button>
+        </form>
     </div>
 </template>
 
 <script>
-    //import layout
-    import LayoutAuth from '../../Layouts/Auth.vue';
+import LayoutAuth from "../../Layouts/Auth.vue";
+import { reactive, ref } from "vue";
+import { Inertia } from "@inertiajs/inertia";
+import { Head, Link } from "@inertiajs/inertia-vue3";
 
-    //import reactive
-    import { reactive } from 'vue';
+export default {
+    layout: LayoutAuth,
 
-    //inertia adapter
-    import { Inertia } from '@inertiajs/inertia';
+    components: { Head, Link },
 
-    //import Heade and useForm from Inertia
-    import {
-        Head,
-        Link,
-    } from '@inertiajs/inertia-vue3';
+    props: {
+        errors: Object,
+        route: Object,
+        session: Object,
+    },
 
-    export default {
+    setup(props) {
+        const form = reactive({
+            email: props.route?.query?.email ?? "",
+            password: "",
+            password_confirmation: "",
+            token: props.route?.params?.token ?? "",
+        });
 
-        //layout
-        layout: LayoutAuth,
+        const loading = ref(false);
+        const showPassword = ref(false);
+        const showPasswordConfirm = ref(false);
 
-        //register component
-        components: {
-            Head,
-            Link
-        },
-
-        props: {
-            errors: Object,
-            route: Object,
-            session: Object,
-        },
-
-        //define composition API
-        setup(props) {
-
-            //define form state
-            const form = reactive({
-                email: props.route.query.email,
-                password: '',
-                password_confirmation: '',
-                token: props.route.params.token,
-            });
-
-            //submit method
-            const submit = () => {
-
-                //send data to server
-                Inertia.post('/reset-password', {
-
-                    //data
+        const submit = () => {
+            loading.value = true;
+            Inertia.post(
+                "/reset-password",
+                {
                     email: form.email,
                     password: form.password,
                     password_confirmation: form.password_confirmation,
                     token: form.token,
-                })
-            }
+                },
+                {
+                    onFinish: () => {
+                        loading.value = false;
+                    },
+                },
+            );
+        };
 
-            //return form state and submit method
-            return {
-                form,
-                submit,
-            };
-
-        }
-
-    }
+        return { form, loading, showPassword, showPasswordConfirm, submit };
+    },
+};
 </script>
 
-<style>
-
-</style>
+<style></style>

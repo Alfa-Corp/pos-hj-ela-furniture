@@ -17,15 +17,16 @@ class ResellerTransaction extends Model
      * @var array
      */
     protected $fillable = [
-        'cashier_id',
-        'customer_id',
-        'invoice',
-        'cash',
-        'change',
-        'discount',
-        'grand_total'
+        "cashier_id",
+        "customer_id",
+        "invoice",
+        "cash",
+        "change",
+        "discount",
+        "grand_total",
+        "is_retur",
+        "original_invoice",
     ];
-
 
     /**
      * reseller_transaction_details
@@ -54,9 +55,8 @@ class ResellerTransaction extends Model
      */
     public function cashier()
     {
-        return $this->belongsTo(User::class, 'cashier_id');
+        return $this->belongsTo(User::class, "cashier_id");
     }
-
 
     /**
      * profits
@@ -68,7 +68,6 @@ class ResellerTransaction extends Model
         return $this->hasMany(ResellerProfit::class);
     }
 
-
     /**
      * createdAt
      *
@@ -76,8 +75,6 @@ class ResellerTransaction extends Model
      */
     protected function createdAt(): Attribute
     {
-        return Attribute::make(
-            get: fn ($value) => Carbon::parse($value)->format('d-M-Y H:i:s'),
-        );
+        return Attribute::make(get: fn($value) => Carbon::parse($value)->format("d-M-Y H:i:s"));
     }
 }

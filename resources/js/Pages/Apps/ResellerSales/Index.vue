@@ -9,7 +9,10 @@
                     <div class="col-md-12">
                         <div class="card border-0 rounded-3 shadow border-top-purple">
                             <div class="card-header">
-                                <span class="font-weight-bold"><i class="fa fa-chart-bar"></i> LAPORAN PENJUALAN RESELLER</span>
+                                <span class="font-weight-bold"
+                                    ><i class="fa fa-chart-bar"></i> LAPORAN PENJUALAN
+                                    RESELLER</span
+                                >
                             </div>
                             <div class="card-body">
                                 <form @submit.prevent="filter">
@@ -17,39 +20,71 @@
                                         <div class="col-md-3">
                                             <div class="mb-3">
                                                 <label class="form-label fw-bold">INVOICE</label>
-                                                <input type="text" v-model="invoice" class="form-control">
+                                                <input
+                                                    type="text"
+                                                    v-model="invoice"
+                                                    class="form-control"
+                                                />
                                             </div>
                                         </div>
                                         <div class="col-md-3">
                                             <div class="mb-3">
-                                                <label class="form-label fw-bold">DARI TANGGAL</label>
-                                                <input type="date" v-model="start_date" class="form-control">
+                                                <label class="form-label fw-bold"
+                                                    >DARI TANGGAL</label
+                                                >
+                                                <input
+                                                    type="date"
+                                                    v-model="start_date"
+                                                    class="form-control"
+                                                />
                                             </div>
                                         </div>
                                         <div class="col-md-3">
                                             <div class="mb-3">
-                                                <label class="form-label fw-bold">SAMPAI TANGGAL</label>
-                                                <input type="date" v-model="end_date" class="form-control">
+                                                <label class="form-label fw-bold"
+                                                    >SAMPAI TANGGAL</label
+                                                >
+                                                <input
+                                                    type="date"
+                                                    v-model="end_date"
+                                                    class="form-control"
+                                                />
                                             </div>
                                         </div>
                                         <div class="col-md-3">
                                             <div class="mb-3">
-                                                <label class="form-label fw-bold text-white">*</label>
-                                                <button class="btn btn-md btn-purple border-0 shadow w-100"><i class="fa fa-filter"></i> FILTER</button>
+                                                <label class="form-label fw-bold text-white"
+                                                    >*</label
+                                                >
+                                                <button
+                                                    class="btn btn-md btn-purple border-0 shadow w-100"
+                                                >
+                                                    <i class="fa fa-filter"></i> FILTER
+                                                </button>
                                             </div>
                                         </div>
                                     </div>
                                 </form>
 
                                 <div v-if="sales">
-                                    <hr>
+                                    <hr />
                                     <div class="export text-end mb-3">
-                                        <a :href="`/apps/reseller_sales/export?invoice=${invoice}&start_date=${start_date}&end_date=${end_date}`" target="_blank" class="btn btn-success btn-md border-0 shadow me-3"><i class="fa fa-file-excel"></i> EXCEL</a>
-                                        <a :href="`/apps/reseller_sales/pdf?invoice=${invoice}&start_date=${start_date}&end_date=${end_date}`" target="_blank" class="btn btn-secondary btn-md border-0 shadow"><i class="fa fa-file-pdf"></i> PDF</a>
+                                        <a
+                                            :href="`/apps/reseller_sales/export?invoice=${invoice}&start_date=${start_date}&end_date=${end_date}`"
+                                            target="_blank"
+                                            class="btn btn-success btn-md border-0 shadow me-3"
+                                            ><i class="fa fa-file-excel"></i> EXCEL</a
+                                        >
+                                        <a
+                                            :href="`/apps/reseller_sales/pdf?invoice=${invoice}&start_date=${start_date}&end_date=${end_date}`"
+                                            target="_blank"
+                                            class="btn btn-secondary btn-md border-0 shadow"
+                                            ><i class="fa fa-file-pdf"></i> PDF</a
+                                        >
                                     </div>
                                     <table class="table table-bordered">
                                         <thead>
-                                            <tr style="background-color: #e6e6e7;">
+                                            <tr style="background-color: #e6e6e7">
                                                 <th scope="col">Tanggal</th>
                                                 <th scope="col">Invoice</th>
                                                 <th scope="col">Kasir</th>
@@ -63,21 +98,57 @@
                                                 <td>{{ sale.created_at }}</td>
                                                 <td class="text-center">{{ sale.invoice }}</td>
                                                 <td>{{ sale.cashier.name }}</td>
-                                                <td>{{ sale.customer ? sale.customer.name : 'Umum' }}</td>
-                                                <td class="text-end">Rp. {{ formatPrice(sale.grand_total) }}</td>
                                                 <td>
-                                                    <Link :href="`/apps/reseller_sales/detail_sales/${sale.invoice}`" class="btn btn-success btn-sm me-2 text-uppercase"><i class="fa fa-info me-1"></i> Detail</Link>
-                                                    <button @click.prevent="print_invoice(sale.invoice)" class="btn btn-purple btn-md border-0 shadow text-uppercase">Print</button>
+                                                    {{
+                                                        sale.customer ? sale.customer.name : "Umum"
+                                                    }}
+                                                </td>
+                                                <td class="text-end">
+                                                    Rp. {{ formatPrice(sale.grand_total) }}
+                                                </td>
+                                                <td>
+                                                    <Link
+                                                        :href="`/apps/reseller_sales/detail_sales/${sale.invoice}`"
+                                                        class="btn btn-success btn-sm me-2 text-uppercase"
+                                                        ><i class="fa fa-info me-1"></i>
+                                                        Detail</Link
+                                                    >
+                                                    <button
+                                                        @click.prevent="print_invoice(sale.invoice)"
+                                                        class="btn btn-purple btn-md border-0 shadow text-uppercase me-2"
+                                                    >
+                                                        Print
+                                                    </button>
+                                                    <Link
+                                                        v-if="
+                                                            hasAnyPermission([
+                                                                'reseller_transactions.retur',
+                                                            ]) && !sale.is_retur
+                                                        "
+                                                        :href="`/apps/reseller_transactions/retur?invoice=${sale.invoice}`"
+                                                        class="btn btn-danger btn-sm text-uppercase"
+                                                        ><i class="fa fa-undo me-1"></i> Retur</Link
+                                                    >
                                                 </td>
                                             </tr>
                                             <tr>
-                                                <td colspan="5" class="text-end fw-bold" style="background-color: #e6e6e7;">TOTAL</td>
-                                                <td class="text-end fw-bold" style="background-color: #e6e6e7;">Rp. {{ formatPrice(total) }}</td>
+                                                <td
+                                                    colspan="5"
+                                                    class="text-end fw-bold"
+                                                    style="background-color: #e6e6e7"
+                                                >
+                                                    TOTAL
+                                                </td>
+                                                <td
+                                                    class="text-end fw-bold"
+                                                    style="background-color: #e6e6e7"
+                                                >
+                                                    Rp. {{ formatPrice(total) }}
+                                                </td>
                                             </tr>
                                         </tbody>
                                     </table>
                                 </div>
-
                             </div>
                         </div>
                     </div>
@@ -88,83 +159,72 @@
 </template>
 
 <script>
-    //import layout App
-    import LayoutApp from '../../../Layouts/App.vue';
+//import layout App
+import LayoutApp from "../../../Layouts/App.vue";
 
-    //import Heade and Link from Inertia
-    import { Head, Link } from '@inertiajs/inertia-vue3';
+//import Heade and Link from Inertia
+import { Head, Link } from "@inertiajs/inertia-vue3";
 
-    //import hook ref
-    import { ref } from 'vue';
+//import hook ref
+import { ref } from "vue";
 
-	//import adapter inertia
-    import { Inertia } from '@inertiajs/inertia';
+//import adapter inertia
+import { Inertia } from "@inertiajs/inertia";
 
-    export default {
-        //layout App
-        layout: LayoutApp,
+export default {
+    //layout App
+    layout: LayoutApp,
 
-        //register components
-        components: {
-            Head,
-            Link
-        },
+    //register components
+    components: {
+        Head,
+        Link,
+    },
 
-        //props
-        props: {
-            sales: Array,
-            total: Number
-        },
+    //props
+    props: {
+        sales: Array,
+        total: Number,
+    },
 
-        //composition API
-        setup() {
+    //composition API
+    setup() {
+        //define state
+        const invoice = ref(null || new URL(document.location).searchParams.get("invoice"));
+        const start_date = ref(null || new URL(document.location).searchParams.get("start_date"));
+        const end_date = ref(null || new URL(document.location).searchParams.get("end_date"));
 
-            //define state
-            const invoice = ref(null || (new URL(document.location)).searchParams.get('invoice'));
-            const start_date = ref(null || (new URL(document.location)).searchParams.get('start_date'));
-            const end_date = ref(null || (new URL(document.location)).searchParams.get('end_date'));
+        //define methods filter
+        const filter = () => {
+            //HTTP request
+            Inertia.get("/apps/reseller_sales/filter", {
+                //send data to server
+                invoice: invoice.value,
+                start_date: start_date.value,
+                end_date: end_date.value,
+            });
+        };
 
+        // print
+        const print_invoice = (invoice) => {
+            setTimeout(() => {
+                //print
+                window.open(`/apps/reseller_transactions/print?invoice=${invoice}`, "_blank");
 
-            //define methods filter
-            const filter = () => {
+                //reload page
+                location.reload();
+            }, 50);
+        };
 
-                //HTTP request
-                Inertia.get('/apps/reseller_sales/filter', {
-
-                    //send data to server
-                    invoice: invoice.value,
-                    start_date: start_date.value,
-                    end_date: end_date.value,
-                });
-
-            }
-
-            // print
-            const print_invoice = (invoice) => {
-                setTimeout(() => {
-
-                    //print
-                    window.open(`/apps/reseller_transactions/print?invoice=${invoice}`, '_blank');
-
-                    //reload page
-                    location.reload();
-
-                }, 50);
-            }
-
-            return {
-                invoice,
-                start_date,
-                end_date,
-                filter,
-                // searchInvoice,
-                print_invoice
-            }
-
-        }
-    }
+        return {
+            invoice,
+            start_date,
+            end_date,
+            filter,
+            print_invoice,
+        };
+    },
+};
 </script>
 
-<style>
-
-</style>
+<style></style>

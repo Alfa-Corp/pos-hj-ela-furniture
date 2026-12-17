@@ -11,26 +11,50 @@
                             <div class="card-body">
                                 <div class="mb-3">
                                     <label class="form-label fw-bold">Nama Pengeluaran</label>
-                                    <input type="text" class="form-control text-center" v-model="name_cost" placeholder="Nama Pengeluaran">
+                                    <input
+                                        type="text"
+                                        class="form-control text-center"
+                                        v-model="name_cost"
+                                        placeholder="Nama Pengeluaran"
+                                    />
                                 </div>
                                 <div class="mb-3">
                                     <label class="form-label fw-bold">Harga</label>
-                                    <input type="number" class="form-control text-center" v-model="price_per_qty" placeholder="Harga">
+                                    <input
+                                        type="number"
+                                        class="form-control text-center"
+                                        v-model="price_per_qty"
+                                        placeholder="Harga"
+                                    />
                                 </div>
                                 <div class="mb-3">
                                     <label class="form-label fw-bold">Qty</label>
-                                    <input type="number" v-model="qty" class="form-control text-center" placeholder="Qty" min="1">
+                                    <input
+                                        type="number"
+                                        v-model="qty"
+                                        class="form-control text-center"
+                                        placeholder="Qty"
+                                        min="1"
+                                    />
                                 </div>
                                 <div class="text-end">
-                                    <button @click.prevent="clearAdd" class="btn btn-warning btn-md border-0 shadow text-uppercase mt-3 me-2">CLEAR</button>
-                                    <button @click.prevent="addToCart" class="btn btn-success btn-md border-0 shadow text-uppercase mt-3">ADD ITEM</button>
+                                    <button
+                                        @click.prevent="clearAdd"
+                                        class="btn btn-warning btn-md border-0 shadow text-uppercase mt-3 me-2"
+                                    >
+                                        CLEAR
+                                    </button>
+                                    <button
+                                        @click.prevent="addToCart"
+                                        class="btn btn-success btn-md border-0 shadow text-uppercase mt-3"
+                                    >
+                                        ADD ITEM
+                                    </button>
                                 </div>
-
                             </div>
                         </div>
                     </div>
                     <div class="col-md-8">
-
                         <div v-if="session.error" class="alert alert-danger">
                             {{ session.error }}
                         </div>
@@ -57,13 +81,18 @@
                                 <div class="row mb-3">
                                     <div class="col-md-6">
                                         <label class="fw-bold">Admin</label>
-                                        <input class="form-control" type="text" :value="auth.user.name" readonly>
+                                        <input
+                                            class="form-control"
+                                            type="text"
+                                            :value="auth.user.name"
+                                            readonly
+                                        />
                                     </div>
                                 </div>
-                                <hr>
+                                <hr />
                                 <table class="table table-bordered">
                                     <thead>
-                                        <tr style="background-color: #e6e6e7;">
+                                        <tr style="background-color: #e6e6e7">
                                             <th scope="col">#</th>
                                             <th scope="col">Produk Nama</th>
                                             <th scope="col">Harga</th>
@@ -74,27 +103,54 @@
                                     <tbody>
                                         <tr v-for="cart in carts" :key="cart.id">
                                             <td class="text-center">
-                                                <button @click.prevent="destroyCart(cart.id)" class="btn btn-danger btn-sm rounded-pill"><i class="fa fa-trash"></i></button>
+                                                <button
+                                                    @click.prevent="destroyCart(cart.id)"
+                                                    class="btn btn-danger btn-sm rounded-pill"
+                                                >
+                                                    <i class="fa fa-trash"></i>
+                                                </button>
                                             </td>
                                             <td>{{ cart.name_cost }}</td>
                                             <td>Rp. {{ formatPrice(cart.price_per_qty) }}</td>
                                             <td class="text-center">{{ cart.qty }}</td>
-                                            <td class="text-end">Rp. {{ formatPrice(cart.price) }}</td>
+                                            <td class="text-end">
+                                                Rp. {{ formatPrice(cart.price) }}
+                                            </td>
                                         </tr>
                                         <tr>
-                                            <td colspan="4" class="text-end fw-bold" style="background-color: #e6e6e7;">TOTAL</td>
-                                            <td class="text-end fw-bold" style="background-color: #e6e6e7;">Rp. {{ formatPrice(carts_total) }}</td>
+                                            <td
+                                                colspan="4"
+                                                class="text-end fw-bold"
+                                                style="background-color: #e6e6e7"
+                                            >
+                                                TOTAL
+                                            </td>
+                                            <td
+                                                class="text-end fw-bold"
+                                                style="background-color: #e6e6e7"
+                                            >
+                                                Rp. {{ formatPrice(carts_total) }}
+                                            </td>
                                         </tr>
                                     </tbody>
                                 </table>
-                                <hr>
+                                <hr />
                                 <div class="text-end mt-4">
-                                    <button class="btn btn-warning btn-md border-0 shadow text-uppercase me-2">Cancel</button>
-                                    <button @click.prevent="storeTransaction" class="btn btn-purple btn-md border-0 shadow text-uppercase">Tambah Pengeluaran</button>
+                                    <button
+                                        @click.prevent="cancelTransaction"
+                                        class="btn btn-warning btn-md border-0 shadow text-uppercase me-2"
+                                    >
+                                        Cancel
+                                    </button>
+                                    <button
+                                        @click.prevent="storeTransaction"
+                                        class="btn btn-purple btn-md border-0 shadow text-uppercase"
+                                    >
+                                        Tambah Pengeluaran
+                                    </button>
                                 </div>
                             </div>
                         </div>
-
                     </div>
                 </div>
             </div>
@@ -103,130 +159,138 @@
 </template>
 
 <script>
+//import layout
+import LayoutApp from "../../../Layouts/App.vue";
 
-    //import layout
-    import LayoutApp from '../../../Layouts/App.vue';
+//import Heade from Inertia
+import { Head } from "@inertiajs/inertia-vue3";
 
-    //import Heade from Inertia
-    import { Head } from '@inertiajs/inertia-vue3';
+//import VueMultiselect
+import VueMultiselect from "vue-multiselect";
+import "vue-multiselect/dist/vue-multiselect.css";
 
-    //import VueMultiselect
-    import VueMultiselect from 'vue-multiselect';
-    import 'vue-multiselect/dist/vue-multiselect.css';
+//import axios
+import axios from "axios";
 
-    //import axios
-    import axios from 'axios';
+//import ref form vue
+import { ref } from "vue";
 
-    //import ref form vue
-    import { ref } from 'vue';
+//import inerita adapter
+import { Inertia } from "@inertiajs/inertia";
 
-    //import inerita adapter
-    import { Inertia } from '@inertiajs/inertia';
+//import sweet alert2
+import Swal from "sweetalert2";
 
-    //import sweet alert2
-    import Swal from 'sweetalert2';
+export default {
+    //layout
+    layout: LayoutApp,
 
-    export default {
-        //layout
-        layout: LayoutApp,
+    //register components
+    components: {
+        Head,
+        VueMultiselect,
+    },
 
-        //register components
-        components: {
-            Head,
-            VueMultiselect
-        },
+    //props
+    props: {
+        auth: Object,
+        carts_total: Number,
+        session: Object,
+        carts: Array,
+    },
 
-        //props
-        props: {
-            auth: Object,
-            carts_total: Number,
-            session: Object,
-            carts: Array
-        },
+    //composition API
+    setup(props) {
+        //define state
+        const name_cost = ref("");
+        const price_per_qty = ref(1);
+        const qty = ref(1);
+        const price = ref(1);
+        const product = {};
 
-        //composition API
-        setup(props) {
+        //method "clearSearch"
+        const clearAdd = () => {
+            //set price_per_qty to "1"
+            name_cost.value = "";
 
-            //define state
-            const name_cost = ref("");
-            const price_per_qty = ref(1);
-            const qty = ref(1);
-            const price = ref(1);
-            const product = ({});
+            //set price_per_qty to "1"
+            price_per_qty.value = 1;
 
-            //method "clearSearch"
-            const clearAdd = () => {
+            //set qty to "1"
+            qty.value = 1;
 
-                //set price_per_qty to "1"
-                name_cost.value = "";
+            //set price to "1"
+            price.value = 1;
 
-                //set price_per_qty to "1"
-                price_per_qty.value =1;
+            //set state "product" to empty object
+            product.value = {};
+        };
 
-                //set qty to "1"
-                qty.value = 1;
+        // define state grandTotal
+        const grandTotal = ref(props.carts_total);
 
-                //set price to "1"
-                price.value =1;
-
-                //set state "product" to empty object
-                product.value = {};
-
-            }
-
-            // define state grandTotal
-            const grandTotal = ref(props.carts_total);
-
-            //method add to cart
-            const addToCart = () => {
-
-                //send data to server
-                Inertia.post('/apps/cost_transactions/addToCart', {
+        //method add to cart
+        const addToCart = () => {
+            //send data to server
+            Inertia.post(
+                "/apps/cost_transactions/addToCart",
+                {
                     //data
                     name_cost: name_cost.value,
                     price_per_qty: price_per_qty.value,
                     qty: qty.value,
-                    price: price.value,
-
-                }, {
+                    price: price_per_qty.value * qty.value,
+                },
+                {
                     onSuccess: () => {
-
                         //call method "clearSaerch"
                         clearAdd();
 
                         //update state "grandTotal"
                         grandTotal.value = props.carts_total;
                     },
-                });
+                },
+            );
+        };
 
-            }
-
-            //method "destroyCart"
-            const destroyCart = (cart_id) => {
-                Inertia.post('/apps/cost_transactions/destroyCart', {
-                    cart_id: cart_id
-                }, {
+        //method "destroyCart"
+        const destroyCart = (cart_id) => {
+            Inertia.post(
+                "/apps/cost_transactions/destroyCart",
+                {
+                    cart_id: cart_id,
+                },
+                {
                     onSuccess: () => {
                         //call method "clearSaerch"
                         clearAdd();
 
                         // update state "grandTotal"
                         grandTotal.value = props.carts_total;
-
                     },
-                })
-            }
+                },
+            );
+        };
 
-            // define state "admin_id"
-            const admin_id = ref('');
+        // define state "admin_id"
+        const admin_id = ref("");
 
-            const storeTransaction = () => {
-                // HTTP request
-                axios.post('/apps/cost_transactions/store', {
+        const cancelTransaction = () => {
+            name_cost.value = "";
+            price_per_qty.value = 1;
+            qty.value = 1;
+            price.value = 1;
+        };
+
+        const storeTransaction = () => {
+            // HTTP request
+            axios
+                .post("/apps/cost_transactions/store", {
                     //send data to server
-                    admin_id: admin_id.value ? admin_id.value.id : '',
+                    admin_id: admin_id.value ? admin_id.value.id : "",
                     grand_total: grandTotal.value,
-                }).then(response => {
+                })
+                .then((response) => {
                     //call method "clearSaerch"
                     clearAdd();
 
@@ -235,44 +299,42 @@
 
                     //show success alert
                     Swal.fire({
-                        title: 'Success!',
-                        text: 'Transaction Successfully.',
-                        icon: 'success',
+                        title: "Success!",
+                        text: "Transaction Successfully.",
+                        icon: "success",
                         showConfirmButton: false,
-                        timer: 2000
+                        timer: 2000,
                     }).then(() => {
-
                         setTimeout(() => {
-
                             //print
-                            window.open(`/apps/cost_transactions/print?invoice=${response.data.data.invoice}`, '_blank');
+                            window.open(
+                                `/apps/cost_transactions/print?invoice=${response.data.data.invoice}`,
+                                "_blank",
+                            );
 
                             //reload page
                             location.reload();
-
                         }, 50);
-                    })
-                })
-            }
+                    });
+                });
+        };
 
-            return {
-                product,
-                clearAdd,
-                name_cost,
-                price_per_qty,
-                qty,
-                price,
-                grandTotal,
-                addToCart,
-                destroyCart,
-                admin_id,
-                storeTransaction
-            }
-
-        }
-    }
+        return {
+            product,
+            clearAdd,
+            name_cost,
+            price_per_qty,
+            qty,
+            price,
+            grandTotal,
+            addToCart,
+            destroyCart,
+            admin_id,
+            cancelTransaction,
+            storeTransaction,
+        };
+    },
+};
 </script>
 
-<style>
-
-</style>
+<style></style>

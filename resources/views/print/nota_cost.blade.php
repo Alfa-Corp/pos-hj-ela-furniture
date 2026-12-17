@@ -1,236 +1,152 @@
 <html moznomarginboxes mozdisallowselectionprint>
-
 <head>
-    <title>
-        Nota Pengeluaran
-    </title>
+    <title>Nota Pengeluaran</title>
     <link href='https://fonts.googleapis.com/css?family=Alexandria' rel='stylesheet'>
-    <style type="text/css">
+    <style>
+        * { box-sizing: border-box; }
         html {
-            font-family: 'Alexandria';
-            font-size: 14px;
+            font-family: 'Alexandria', sans-serif;
+            font-size: 13px;
             font-weight: bold;
         }
-
         .content {
             width: 58mm;
-            font-size: 14px;
-            padding: 10px;
+            padding: 8px 10px;
         }
-
-        .content .title {
+        .store-name {
             text-align: center;
+            font-size: 15px;
+            text-transform: uppercase;
+            font-weight: bold;
+            margin-bottom: 2px;
         }
-
-        .content .head-desc {
-            margin-top: 10px;
-            display: table;
-            width: 100%;
-        }
-
-        .content .head-desc>div {
-            display: table-cell;
-        }
-
-        .content .head-desc .user {
-            text-align: right;
-        }
-
-        .content .nota {
-            text-align: center;
-            margin-top: 5px;
-            margin-bottom: 5px;
-        }
-
-        .content .separate {
-            margin-top: 10px;
-            margin-bottom: 15px;
-            border-top: 1px dashed #000;
-        }
-
-        .content .transaction-table {
-            width: 95%;
-            font-size: 12px;
-        }
-
-        .content .transaction-table .name {
-            /*//width: 185px;*/
-        }
-
-        .content .transaction-table .qty {
-            /*//text-align: center;*/
-            /*width: 65px;*/
-        }
-
-        .content .transaction-table .sell-price {
-            /*//text-align: right;*/
-            width: 65px;
-            text-align: right;
-        }
-
-        .content .transaction-table .final-price {
-            text-align: right;
-        }
-
-        .content .transaction-table tr td {
-            vertical-align: top;
-        }
-
-        .content .transaction-table .price-tr td {
-            padding-top: 7px;
-            padding-bottom: 7px;
-        }
-
-        .content .transaction-table .discount-tr td {
-            padding-top: 7px;
-            padding-bottom: 7px;
-        }
-
-        .content .transaction-table .separate-line {
-            height: 1px;
-            border-top: 1px dashed #000;
-        }
-
-        .content .thanks {
-            margin-top: 25px;
-            text-align: center;
-        }
-
-        .content .azost {
-            margin-top: 5px;
+        .store-address {
             text-align: center;
             font-size: 10px;
+            font-weight: normal;
+            line-height: 1.4;
+        }
+        .dashed { border-top: 1px dashed #000; margin: 6px 0; }
+        .info-table {
+            width: 100%;
+            font-size: 12px;
+            border-collapse: collapse;
+        }
+        .info-table td { padding: 1px 0; vertical-align: top; }
+        .info-table td:first-child { width: 55px; white-space: nowrap; }
+        .info-table td:nth-child(2) { width: 10px; padding: 0 3px; }
+
+        /* Items table */
+        .items-table {
+            width: 100%;
+            font-size: 12px;
+            border-collapse: collapse;
+        }
+        .items-table .col-name { width: 65%; }
+        .items-table .col-total { width: 35%; text-align: right; white-space: nowrap; }
+        .items-table td { padding: 3px 0; vertical-align: top; }
+        .item-detail {
+            font-weight: normal;
+            font-size: 10px;
+            margin-top: 1px;
+        }
+        .items-table th {
+            font-size: 11px;
+            padding: 2px 0;
+        }
+        .items-table th.col-total { text-align: right; }
+
+        /* Summary */
+        .summary-table {
+            width: 100%;
+            font-size: 12px;
+            border-collapse: collapse;
+        }
+        .summary-table td { padding: 2px 0; }
+        .summary-table .label { text-align: left; }
+        .summary-table .value { text-align: right; white-space: nowrap; }
+
+        .footer-text {
+            text-align: center;
+            font-size: 11px;
+            margin-top: 10px;
+            font-weight: normal;
         }
 
         @media print {
-            @page {
-                width: 58mm;
-                margin: 0mm;
-            }
+            @page { width: 58mm; margin: 0; }
+            body { margin: 0; }
         }
     </style>
     <script>
         window.print();
         window.onafterprint = function() {
-            setTimeout(function() {
-                window.close();
-            }, 1000);
+            setTimeout(function() { window.close(); }, 1000);
         }
     </script>
 </head>
-
 <body>
-    <div class="content">
-        <div class="title" style="padding-bottom: 13px">
-            <div style="text-align: center;text-transform: uppercase;font-size: 15px">
-                Hj Ela Furniture
-            </div>
-            <div style="text-align: center">
-                Alamat: Jl Raya Syeh Quro, Talagamulya, Kec. Talagasari, Karawang, Jawa Barat 41381
-            </div>
-            <div style="text-align: center">
-                Telp: 085779714489
-            </div>
-        </div>
+<div class="content">
 
-        <div class="separate-line" style="border-top: 1px dashed #000;height: 1px;margin-bottom: 5px"></div>
-        <table class="transaction-table" cellspacing="0" cellpadding="0">
-            <tr>
-                <td>TANGGAL</td>
-                <td>:</td>
-                <td>{{ $transaction->created_at }}</td>
-            </tr>
-            <tr>
-                <td>FAKTUR</td>
-                <td>:</td>
-                <td>{{ $transaction->invoice }}</td>
-            </tr>
-            <tr>
-                <td>ADMIN</td>
-                <td>:</td>
-                <td>{{ $transaction->admin->name ?? '' }}</td>
-            </tr>
-        </table>
-
-        <div class="transaction">
-            <table class="transaction-table" cellspacing="0" cellpadding="0">
-                <tr class="price-tr">
-                    <td colspan="3">
-                        <div class="separate-line" style="border-top: 1px dashed #000;"></div>
-                    </td>
-                    <td colspan="3">
-                        <div class="separate-line" style="border-top: 1px dashed #000;"></div>
-                    </td>
-                    <td colspan="3">
-                        <div class="separate-line" style="border-top: 1px dashed #000;"></div>
-                    </td>
-                    <td colspan="3">
-                        <div class="separate-line" style="border-top: 1px dashed #000;"></div>
-                    </td>
-                </tr>
-                <tr>
-                    <td style="text-align: left" class='name' colspan="5">PRODUK</td>
-                    <td style="text-align: left">HARGA</td>
-                    <td style="text-align: center">QTY</td>
-                    <td style="text-align: right">SUB TOTAL</td>
-                </tr>
-                <tr class="price-tr">
-                    <td colspan="3">
-                        <div class="separate-line" style="border-top: 1px dashed #000;"></div>
-                    </td>
-                    <td colspan="3">
-                        <div class="separate-line" style="border-top: 1px dashed #000;"></div>
-                    </td>
-                    <td colspan="3">
-                        <div class="separate-line" style="border-top: 1px dashed #000;"></div>
-                    </td>
-                    <td colspan="3">
-                        <div class="separate-line" style="border-top: 1px dashed #000;"></div>
-                    </td>
-                </tr>
-                @foreach ($transaction->cost_transaction_details()->get() as $item)
-                <tr>
-                    <td class='name' style='text-align: left' colspan="5">{{ Str::upper($item->name_cost)  }}</td>
-                    <td class='qty' style='text-align: left'>{{ formatPriceWithoutRp($item->price_per_qty) }}</td>
-                    <td class='qty' style='text-align: center'>x{{ $item->qty }}</td>
-                    <td class='final-price' style='text-align: right' colspan="5">{{ formatPriceWithoutRp($item->price) }}</td>
-                </tr>
-                @endforeach
-                <tr class="price-tr">
-                    <td colspan="3">
-                        <div class="separate-line"></div>
-                    </td>
-                    <td colspan="3">
-                        <div class="separate-line"></div>
-                    </td>
-                    <td colspan="3">
-                        <div class="separate-line"></div>
-                    </td>
-                    <td colspan="3">
-                        <div class="separate-line"></div>
-                    </td>
-                </tr>
-                <tr>
-                    <td colspan="6" class="final-price">
-                        TOTAL
-                    </td>
-                    <td colspan="3" class="final-price">
-                        :
-                    </td>
-                    <td class="final-price">
-                        {{ formatPriceWithoutRp($transaction->grand_total) }}
-                    </td>
-                </tr>
-            </table>
-        </div>
-        <div class="thanks">
-            ========================
-        </div>
-        <div class="azost" style="margin-top: 5px">
-            TERIMA KASIH<br>
-            ATAS KUNJUNGAN ANDA
-        </div>
+    {{-- Store Header --}}
+    <div class="store-name">Hj Ela Furniture</div>
+    <div class="store-address">
+        Jl Raya Syeh Quro, Talagamulya,<br>
+        Kec. Talagasari, Karawang, Jawa Barat 41381<br>
+        Telp: 085779714489
     </div>
-</body>
 
+    <div class="dashed"></div>
+
+    {{-- Transaction Info --}}
+    <table class="info-table">
+        <tr><td>TANGGAL</td><td>:</td><td>{{ $transaction->created_at }}</td></tr>
+        <tr><td>FAKTUR</td><td>:</td><td>{{ $transaction->invoice }}</td></tr>
+        <tr><td>ADMIN</td><td>:</td><td>{{ $transaction->admin->name ?? '-' }}</td></tr>
+        @if($transaction->is_retur)
+        <tr><td>JENIS</td><td>:</td><td>RETUR</td></tr>
+        @endif
+    </table>
+
+    <div class="dashed"></div>
+
+    {{-- Items --}}
+    <table class="items-table">
+        <thead>
+            <tr>
+                <th class="col-name">NAMA</th>
+                <th class="col-total">TOTAL</th>
+            </tr>
+        </thead>
+        <thead><tr><td colspan="2"><div class="dashed" style="margin:2px 0"></div></td></tr></thead>
+        <tbody>
+            @foreach ($transaction->cost_transaction_details()->get() as $item)
+            <tr>
+                <td class="col-name">
+                    {{ Str::upper($item->name_cost) }}<br>
+                    <div class="item-detail">{{ formatPriceWithoutRp($item->price_per_qty) }} x {{ abs($item->qty) }}</div>
+                </td>
+                <td class="col-total">{{ formatPriceWithoutRp($item->price) }}</td>
+            </tr>
+            @endforeach
+        </tbody>
+    </table>
+
+    <div class="dashed"></div>
+
+    {{-- Summary --}}
+    <table class="summary-table">
+        <tr>
+            <td class="label">TOTAL</td>
+            <td class="value">{{ formatPriceWithoutRp($transaction->grand_total) }}</td>
+        </tr>
+    </table>
+
+    <div class="dashed"></div>
+
+    <div class="footer-text">
+        TERIMA KASIH<br>ATAS KUNJUNGAN ANDA
+    </div>
+</div>
+</body>
 </html>
